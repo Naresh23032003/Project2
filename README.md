@@ -14,7 +14,7 @@ The tools that find them usually want your bank login, an account aggregator con
 
 - Your file is opened inside the page and handed to a background worker in the same tab. The worker finds the recurring charges and returns the result. The file never goes anywhere.
 - The site is static files. There is no backend, no serverless function and no AI API.
-- The site is served with a strict Content Security Policy (see `vercel.json`). The part that matters is `connect-src 'self'`: the browser refuses any connection to another site, so even a bug could not send your data out.
+- The site is served with a strict Content Security Policy (see `vercel.json`, which is the source for the headers on every host). The part that matters is `connect-src 'self'`: the browser refuses any connection to another site, so even a bug could not send your data out.
 - It works offline after the first load. Turn off your Wi-Fi and try it.
 - Nothing is stored unless you tick "Remember my choices". Then only your Keep and Cancel choices are saved, in localStorage, never the statement.
 - There are no analytics and no cookies.
@@ -107,3 +107,9 @@ Detection is a careful guess from dates and amounts. It can miss a charge and it
 ## Licence
 
 MIT.
+
+## Deploying
+
+The site is live at https://dripcheck.nareshlabs.com and runs on Cloudflare Workers as a static site (`wrangler.jsonc` serves `dist/`). Cloudflare builds with `npm run build` and deploys with `npx wrangler deploy`.
+
+`vercel.json` stays the single source for the security headers. `npm run build` copies them into `public/_headers`, which Cloudflare reads, and `test/unit/headers.test.ts` fails if the two ever differ.

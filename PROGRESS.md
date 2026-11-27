@@ -1,7 +1,7 @@
 # Progress
 
 ## Current phase
-Phases 0 to 5 are built, tested and pushed. Waiting at the Phase 6 checkpoint: the Vercel connection (only the owner can do that). Then the live URL tests, the user checklist and Phase 7 (launch kit).
+Phases 0 to 6 are done. The site is live at https://dripcheck.nareshlabs.com on Cloudflare Workers (deployed 27 Nov 2026). Then the live URL tests, the user checklist and Phase 7 (launch kit).
 
 ## Done
 - Phase 0 setup, Phase 1 plan (approved with "Do it")
@@ -30,10 +30,11 @@ Phases 0 to 5 are built, tested and pushed. Waiting at the Phase 6 checkpoint: t
 - Chromium is pre-installed at /opt/pw-browsers (Chromium 141). Downloads fail here. @playwright/test is pinned to 1.56.1 and playwright-core is pinned by an npm override so axe doesn't pull a second copy.
 - SheetJS comes from the npm mirror @e965/xlsx 0.20.3 because cdn.sheetjs.com is blocked from here.
 - Repo description and topics could not be set from here (the proxy blocks repo settings writes). Owner to set them by hand.
-- The sitemap and robots.txt use the placeholder domain dripcheck.vercel.app. Update them once the real URL is known.
+- The sitemap, robots.txt, canonical link and og tags now use dripcheck.nareshlabs.com.
 
 ## Next
-- Phase 6: STOP. Owner connects the repo to Vercel and sends the live URL.
+- Phase 6: done on Cloudflare Workers instead of Vercel (Vercel Hobby does not allow commercial use). Live checks passed: headers, canonical, sitemap, robots, sample data.
+- Next: set the default branch to main in GitHub and the production branch in Cloudflare, then Phase 7 (launch kit).
 - Run the browser suite against the live URL, fix anything, redeploy.
 - STOP: give the owner the live URL and a 5 item checklist.
 - Phase 7: LAUNCH.md and launch/ assets.

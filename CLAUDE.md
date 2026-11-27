@@ -11,12 +11,12 @@ Results: yearly total headline, list of recurring charges (merchant, frequency, 
 ## Non-negotiables
 
 - 100% client side. No backend, no serverless functions, no AI API, no request carrying statement data.
-- Strict CSP with `connect-src 'self'` via `vercel.json`. A "how we know nothing leaves your device" section. Works offline as a PWA.
+- Strict CSP with `connect-src 'self'` via `vercel.json` (the one source for headers, copied to `public/_headers` for Cloudflare at build). A "how we know nothing leaves your device" section. Works offline as a PWA.
 - Nothing stored by default. Opt-in localStorage for Keep/Cancel choices (try/catch) plus a "forget everything" button.
 - Detection is deterministic and explainable: parse, normalize, group, detect periodicity, score, label. Every result shows its reason. Only debits count.
 - Separate (do not hide) EMIs, rent, SIPs, insurance, own-account transfers and card bill payments in a collapsed "Other recurring payments" section.
 - Inputs: CSV/XLS/XLSX (HDFC, SBI, ICICI, Axis, Kotak), text PDFs via pdf.js with in-memory password, column-mapping fallback, multiple files merged and de-duplicated. Indian date order (DD/MM), never MM/DD.
-- Stack: Vite, React, TypeScript strict, Tailwind, parsing in a Web Worker, Papa Parse, SheetJS, pdf.js, vite-plugin-pwa, Vitest, Playwright, axe-core, GitHub Actions CI, Vercel static deploy.
+- Stack: Vite, React, TypeScript strict, Tailwind, parsing in a Web Worker, Papa Parse, SheetJS, pdf.js, vite-plugin-pwa, Vitest, Playwright, axe-core, GitHub Actions CI, Cloudflare Workers static deploy (live at https://dripcheck.nareshlabs.com).
 - No brand logos, no stock illustrations, no gradient blobs, no emoji confetti.
 
 ## Writing rules
@@ -58,7 +58,7 @@ Work isn't done until all of this passes:
 
 - `npm test` runs unit and golden tests. `npm run build` also pre-renders the landing page. `npm run test:e2e` needs a build first.
 - The e2e server (`scripts/serve-dist.mjs`) applies the headers from `vercel.json`. It reads the file once, so restart it after changing the CSP.
-- The CSP allows one inline script (the theme initialiser) by hash. If `public/theme-init.js` changes, update the hash in `vercel.json`. `test/unit/csp.test.ts` checks.
+- The CSP allows one inline script (the theme initialiser) by hash. If `public/theme-init.js` changes, update the hash in `vercel.json` and run `npm run build` so `public/_headers` follows. `test/unit/csp.test.ts` checks.
 - Pre-rendered markup must not use inline `style` attributes. Use classes.
 - In this sandbox the browser is `/opt/pw-browsers/chromium`. Never run `playwright install`.
 - Do not `pkill -f` a pattern that appears in your own command line. Kill by port.
