@@ -3,7 +3,7 @@ import { expect, loadSample, openApp, savings, test } from './helpers';
 test.describe('sample data and marking', () => {
   test('one click shows a headline and a list', async ({ page }) => {
     await loadSample(page);
-    await expect(page.getByTestId('headline')).toHaveText(/You're paying ₹[\d,]+ a year for \d+ recurring things\./);
+    await expect(page.getByTestId('headline')).toHaveText(/Estimated ₹[\d,]+ a year for \d+ recurring charges\./);
     expect(await page.getByTestId('item-row').count()).toBeGreaterThanOrEqual(5);
     await expect(page.getByText('made-up sample data')).toBeVisible();
   });
@@ -91,7 +91,7 @@ test.describe('sample data and marking', () => {
     await page.getByRole('button', { name: 'Copy summary' }).click();
     await expect(page.getByText('Summary copied')).toBeVisible();
     const text = await page.evaluate(() => navigator.clipboard.readText());
-    expect(text).toMatch(/recurring things/);
+    expect(text).toMatch(/recurring charges/);
     expect(text).toContain('Nothing was uploaded');
   });
 
@@ -106,10 +106,10 @@ test.describe('remembering choices', () => {
   test('stores nothing until asked, then only the choices, and forgets on request', async ({ page }) => {
     await loadSample(page);
     await page.getByTestId('item-row').first().getByRole('radio', { name: 'Cancel' }).click();
-    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('dripcheck:choices') || k === 'dripcheck:optin'))).toEqual([]);
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('dripcheck:') && /choices|optin/.test(k)))).toEqual([]);
 
     await page.getByTestId('remember').check();
-    const stored = await page.evaluate(() => localStorage.getItem('dripcheck:choices'));
+    const stored = await page.evaluate(() => localStorage.getItem('dripcheck:demo:choices'));
     expect(stored).toMatch(/cancel/);
     expect(stored).not.toMatch(/NETFLIX|UPI|HDFC/i);
 
@@ -118,8 +118,8 @@ test.describe('remembering choices', () => {
     await expect.poll(() => savings(page)).toBeGreaterThan(1000);
 
     await page.getByTestId('forget').click();
-    expect(await page.evaluate(() => localStorage.getItem('dripcheck:choices'))).toBeNull();
-    expect(await page.evaluate(() => localStorage.getItem('dripcheck:optin'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('dripcheck:demo:choices'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('dripcheck:demo:optin'))).toBeNull();
   });
 });
 

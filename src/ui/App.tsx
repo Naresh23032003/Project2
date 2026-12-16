@@ -40,15 +40,13 @@ export function App() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const clientRef = useRef<EngineClient | null>(null);
   const client = useCallback(() => (clientRef.current ??= new EngineClient()), []);
-  const store = useMemo(() => createChoiceStore(safeStorage()), []);
+  const personal = useMemo(() => createChoiceStore(safeStorage()), []);
+  const demo = useMemo(() => createChoiceStore(safeStorage(), true), []);
+  const store = state.sample ? demo : personal;
 
   useEffect(() => {
     document.title = route === 'privacy' ? 'Privacy | Dripcheck' : route === 'guides' ? 'Cancel guides | Dripcheck' : 'Dripcheck';
   }, [route]);
-
-  useEffect(() => {
-    if (store.isEnabled()) dispatch({ type: 'restoreChoices', decisions: store.load() });
-  }, [store]);
 
   // Read every queued file in the worker.
   useEffect(() => {
@@ -60,7 +58,7 @@ export function App() {
         .then((o: FileOutcome) => {
           switch (o.status) {
             case 'ok':
-              dispatch({ type: 'patch', id: e.id, patch: { state: 'ok', txns: o.txns, bank: o.bank, warnings: o.warnings, skipped: o.skippedRows, message: undefined } });
+              dispatch({ type: 'patch', id: e.id, patch: { state: 'ok', txns: o.txns, bank: o.bank, warnings: o.warnings, skipped: o.skippedRows, message: undefined, password: undefined } });
               break;
             case 'needsMapping':
               dispatch({ type: 'patch', id: e.id, patch: { state: 'needsMapping', grid: o.grid, headerGuess: o.headerGuess } });
@@ -91,13 +89,14 @@ export function App() {
   }, [state.entries, state.analysisKey, client]);
 
   useEffect(() => {
-    if (state.remember) store.save(state.decisions);
-  }, [state.decisions, state.remember, store]);
+    if (state.remember && state.entries.length) store.save(state.decisions);
+  }, [state.decisions, state.remember, state.entries.length, store]);
 
   const addFiles = useCallback((files: File[], sample = false) => {
     const entries: Entry[] = files.map((file) => ({ id: `f${++counter}`, file, state: 'queued', warnings: [], skipped: 0 }));
-    dispatch({ type: 'add', entries, sample });
-  }, []);
+    const target = sample ? demo : personal;
+    dispatch({ type: 'add', entries, sample, saved: target.isEnabled() ? target.load() : undefined });
+  }, [demo, personal]);
 
   const useSample = async () => {
     const { SAMPLE_FILE_NAME, sampleStatementCsv } = await import('../engine/sample');
@@ -107,7 +106,7 @@ export function App() {
   const decide = (id: string, decision: Decision | null) => dispatch({ type: 'decide', id, decision });
   const remember = (on: boolean) => {
     if (on) store.enable(state.decisions);
-    else store.forget();
+    else { personal.forget(); demo.forget(); }
     dispatch({ type: 'remember', value: on });
   };
 

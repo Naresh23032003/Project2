@@ -1,3 +1,4 @@
+import { CONFIG } from '../engine/config';
 import { ExternalLink, X } from 'lucide-react';
 import type { Decision } from '../engine/summary';
 import { guideFor, type CancelGuide } from '../engine/cancel';
@@ -89,6 +90,8 @@ export function ItemDrawer({ item, decision, onDecide, onClose }: Props) {
 
             <section>
               <h3>The charges we found</h3>
+              <p className="hint">{item.hits.length} debits total {formatRupees(item.hits.reduce((sum, hit) => sum + hit.amount, 0))} in these statements.</p>
+              <p className="num">Yearly estimate: {formatRupees(item.typicalAmount)} × {CONFIG.periodsPerYear[item.cadence]} = {formatRupees(item.yearlyCost)}</p>
               <table className="history">
                 <thead>
                   <tr><th scope="col">Date</th><th scope="col">Amount</th></tr>

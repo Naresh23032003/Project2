@@ -36,7 +36,7 @@ export function DropZone({ onFiles, onSample, compact }: Props) {
       <FileUp className="icon-lg" aria-hidden="true" />
       <div>
         <p className="dropzone-title">{compact ? 'Add more statements' : 'Drop statements here'}</p>
-        <p className="hint">CSV, Excel and PDF files work. Several at once is fine.</p>
+        <p className="hint">CSV, Excel or PDF. No upload or analytics.</p>
       </div>
       <input
         ref={input}

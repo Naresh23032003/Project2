@@ -44,8 +44,8 @@ export function exportCsv(items: Recurring[], decisions: Record<string, Decision
 export function summaryText(items: Recurring[], decisions: Record<string, Decision>, opts: { includeNames: boolean }): string {
   const s = summarize(items, decisions);
   if (s.count === 0 && s.maybeCount === 0) return 'No recurring charges found in this statement.';
-  const lines = [`I'm paying ${formatRupees(s.yearlyTotal)} a year for ${s.count} recurring ${s.count === 1 ? 'thing' : 'things'}.`];
-  if (s.potentialSavings > 0) lines.push(`Cancelling the ones I marked would save ${formatRupees(s.potentialSavings)} a year.`);
+  const lines = [`Estimated ${formatRupees(s.yearlyTotal)} a year for ${s.count} recurring ${s.count === 1 ? 'charge' : 'charges'}.`];
+  if (s.potentialSavings > 0) lines.push(`Cancelling the ones I marked could save ${formatRupees(s.potentialSavings)} a year.`);
   if (opts.includeNames) {
     const live = items
       .filter((r) => r.category === 'subscription' && r.status === 'active' && r.confidence !== 'maybe' && decisions[r.id] !== 'not')

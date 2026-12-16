@@ -1,4 +1,4 @@
-import { Copy, Download, FilePlus2, Image, Info, RotateCcw, TriangleAlert } from 'lucide-react';
+import { ArrowUpRight, Copy, Download, FilePlus2, Image, Info, RotateCcw, TriangleAlert } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import type { Analysis } from '../engine/analyze';
 import { summarize, type Decision } from '../engine/summary';
@@ -72,7 +72,9 @@ export function Results(p: Props) {
   const alerts = useMemo(() => priceAlerts(subs), [subs]);
   const visible = useMemo(() => sortItems(filterItems(subs, filter), sortKey, sortDir), [subs, filter, sortKey, sortDir]);
   const shownSavings = useCountUp(summary.potentialSavings);
-  const markedCancel = subs.filter((r) => p.decisions[r.id] === 'cancel' && r.status === 'active').length;
+  const marked = subs.filter((r) => p.decisions[r.id] === 'cancel' && r.status === 'active')
+    .sort((a, b) => a.nextExpected.localeCompare(b.nextExpected));
+  const markedCancel = marked.length;
   const failed = p.entries.filter((e) => e.state !== 'ok');
 
   const decide = (id: string, d: Decision | null) => {
@@ -95,14 +97,14 @@ export function Results(p: Props) {
     .filter((r) => r.status === 'active' && r.confidence !== 'maybe' && p.decisions[r.id] !== 'not')
     .sort((a, b) => b.yearlyCost - a.yearlyCost);
   const shareData = {
-    headline: summary.potentialSavings > 0 ? `I found ${formatRupees(summary.potentialSavings)} a year I can stop paying.` : `I found ${formatRupees(summary.yearlyTotal)} a year in recurring charges.`,
-    sub: `${summary.count} recurring ${summary.count === 1 ? 'thing' : 'things'} found in ${p.analysis.months + 1} months of statements.`,
+    headline: summary.potentialSavings > 0 ? `Potential savings of ${formatRupees(summary.potentialSavings)} a year.` : `Estimated recurring charges of ${formatRupees(summary.yearlyTotal)} a year.`,
+    sub: `${p.sample ? 'Sample data. ' : ''}${summary.count} recurring ${summary.count === 1 ? 'charge' : 'charges'} found in ${p.analysis.months + 1} months of statements.`,
   };
   const shareNames = names.length > 3 ? `${names.slice(0, 3).map((r) => r.display).join(', ')} and ${names.length - 3} more` : names.map((r) => r.display).join(', ');
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(summaryText(all, p.decisions, { includeNames: true }));
+      await navigator.clipboard.writeText((p.sample ? 'Sample data. ' : '') + summaryText(all, p.decisions, { includeNames: false }));
       toast.show('Summary copied');
     } catch {
       toast.show('Could not copy. Select the text yourself instead.');
@@ -112,8 +114,8 @@ export function Results(p: Props) {
   const sentence =
     summary.count > 0 ? (
       <>
-        You're paying <span className="figure">{formatRupees(summary.yearlyTotal)}</span> a year for <span className="figure">{summary.count}</span> recurring{' '}
-        {summary.count === 1 ? 'thing' : 'things'}.
+        Estimated <span className="figure">{formatRupees(summary.yearlyTotal)}</span> a year for <span className="figure">{summary.count}</span> recurring{' '}
+        {summary.count === 1 ? 'charge' : 'charges'}.
       </>
     ) : (
       <>We didn't find a clear subscription.</>
@@ -124,7 +126,7 @@ export function Results(p: Props) {
       {p.sample && (
         <p className="notice" style={{ marginBottom: 20 }}>
           <Info aria-hidden="true" />
-          <span>This is made-up sample data, so you can see how it works. Drop in your own statement to see your numbers.</span>
+          <span>This is made-up sample data, so you can see how it works. Your own file replaces this example.</span>
         </p>
       )}
 
@@ -145,17 +147,43 @@ export function Results(p: Props) {
         </div>
         {subs.length > 0 && (
           <div className="savings" data-zero={summary.potentialSavings === 0} data-testid="savings">
-            <p className="savings-label">If you cancel what you've marked</p>
+            <p className="savings-label">Estimated annual savings</p>
             <p className="savings-value num" aria-hidden="true">{formatRupees(shownSavings)} a year</p>
             <p className="sr-only" role="status" data-testid="savings-status">
               You'd save {formatRupees(summary.potentialSavings)} a year
             </p>
             <p className="savings-note">
-              {markedCancel > 0 ? `${markedCancel} marked Cancel.` : 'Mark items Cancel and this number grows.'}
+              {markedCancel > 0 ? `${markedCancel} marked Cancel. Nothing cancelled yet.` : 'Mark Cancel to estimate savings.'}
             </p>
           </div>
         )}
       </div>
+
+      {names.length > 0 && (
+        <div className="proof-strip">
+          <div>
+            <strong>Largest match</strong>
+            <p>{names[0]!.display} · {formatRupees(names[0]!.yearlyCost)} a year</p>
+            <p className="hint">Only active Sure and Likely matches count. The estimate assumes the same rate continues.</p>
+          </div>
+          <button className="btn btn-secondary" type="button" onClick={() => setOpen(names[0]!)}>
+            Check {names[0]!.hits.length} debits <ArrowUpRight aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {marked.length > 0 && (
+        <section className="next-list" aria-label="Cancellation checklist">
+          <h2>Your cancellation checklist</h2>
+          <p className="hint">Cancel with each provider, save the confirmation and check your next statement. Dates are estimates based on the statement. Savings include any Maybe items you marked.</p>
+          {marked.map(r => (
+            <div className="next-row" key={r.id}>
+              <button type="button" className="inspect" onClick={() => setOpen(r)}>Review {r.display} <ArrowUpRight aria-hidden="true" /></button>
+              <span>Expected after last debit · {formatDate(r.nextExpected)}</span>
+              <button type="button" className="btn btn-quiet" aria-label={'Undo cancel mark for ' + r.display} onClick={() => decide(r.id, null)}>Undo</button>
+            </div>
+          ))}
+        </section>
+      )}
 
       {failed.length > 0 && (
         <div style={{ marginTop: 20 }}>
@@ -210,14 +238,14 @@ export function Results(p: Props) {
         </button>
         <button type="button" className="btn btn-secondary" onClick={copy}><Copy aria-hidden="true" /> Copy summary</button>
         <button type="button" className="btn btn-secondary" onClick={() => setShare(true)} data-testid="share-open"><Image aria-hidden="true" /> Share card</button>
-        <button type="button" className="btn btn-quiet" onClick={() => addInput.current?.click()}><FilePlus2 aria-hidden="true" /> Add more statements</button>
+        <button type="button" className="btn btn-quiet" onClick={() => addInput.current?.click()}><FilePlus2 aria-hidden="true" /> {p.sample ? 'Use my statement' : 'Add more statements'}</button>
         <button type="button" className="btn btn-quiet" onClick={p.onReset} data-testid="start-over"><RotateCcw aria-hidden="true" /> Start over</button>
         <input ref={addInput} className="sr-only" type="file" multiple accept=".csv,.xls,.xlsx,.pdf,.txt,.tsv" aria-label="Add more statement files" tabIndex={-1} onChange={(e) => { if (e.target.files?.length) p.onFiles(Array.from(e.target.files)); e.target.value = ''; }} />
       </div>
 
       <label className="remember">
         <input type="checkbox" checked={p.remember} onChange={(e) => p.onRemember(e.target.checked)} data-testid="remember" />
-        Remember my Keep and Cancel choices on this device
+        {p.sample ? 'Remember sample choices separately on this device' : 'Remember my Keep and Cancel choices on this device'}
       </label>
       {p.remember && (
         <p className="hint" style={{ marginTop: 6 }}>

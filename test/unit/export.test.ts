@@ -48,7 +48,7 @@ describe('summaryText', () => {
   it('states the total, the count and the savings', () => {
     const t = summaryText(items, { 'x#0': 'cancel' }, { includeNames: true });
     expect(t).toContain('₹39,456 a year');
-    expect(t).toContain('3 recurring things');
+    expect(t).toContain('3 recurring charges');
     expect(t).toContain('₹30,000 a year');
     expect(t).toContain('Gym');
   });

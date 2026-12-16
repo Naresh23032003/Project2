@@ -45,7 +45,7 @@ export const initialState: State = {
 };
 
 export type Action =
-  | { type: 'add'; entries: Entry[]; sample: boolean }
+  | { type: 'add'; entries: Entry[]; sample: boolean; saved?: Record<string, Decision> }
   | { type: 'patch'; id: string; patch: Partial<Entry> }
   | { type: 'remove'; id: string }
   | { type: 'analysing'; key: string }
@@ -59,7 +59,13 @@ export type Action =
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case 'add':
-      return { ...state, entries: [...state.entries, ...action.entries], sample: state.entries.length === 0 ? action.sample : state.sample && action.sample };
+      // The example may finish loading after a user has already picked a file.
+      if (action.sample && state.entries.some((entry) => entry.state === 'ok' || isOpen(entry))) return state;
+      if (state.entries.length === 0 || action.sample !== state.sample) {
+        return { ...initialState, entries: action.entries, sample: action.sample,
+          decisions: action.saved ?? {}, remember: action.saved !== undefined };
+      }
+      return { ...state, entries: [...state.entries, ...action.entries] };
     case 'patch':
       return { ...state, entries: state.entries.map((e) => (e.id === action.id ? { ...e, ...action.patch } : e)) };
     case 'remove':

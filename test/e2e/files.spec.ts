@@ -1,6 +1,6 @@
 import { expect, fixture, loadFiles, openApp, test } from './helpers';
 
-const HEADLINE = /You're paying ₹[\d,]+ a year for \d+ recurring/;
+const HEADLINE = /Estimated ₹[\d,]+ a year for \d+ recurring/;
 
 test.describe('real file formats', () => {
   for (const [file, label] of [
@@ -13,7 +13,7 @@ test.describe('real file formats', () => {
     test(`reads ${label}`, async ({ page }) => {
       await loadFiles(page, file);
       await expect(page.getByTestId('headline')).toContainText('recurring');
-      await expect(page.getByTestId('headline')).toHaveText(/You're paying|We didn't find/);
+      await expect(page.getByTestId('headline')).toHaveText(/Estimated|We didn't find/);
     });
   }
 
@@ -32,7 +32,7 @@ test.describe('real file formats', () => {
 
   test('reads a text PDF', async ({ page }) => {
     await loadFiles(page, 'hdfc-text.pdf');
-    await expect(page.getByTestId('headline')).toHaveText(/You're paying ₹3,816 a year for 2 recurring things\./);
+    await expect(page.getByTestId('headline')).toHaveText(/Estimated ₹3,816 a year for 2 recurring charges\./);
   });
 
   test('asks for a password, rejects a wrong one and opens with the right one', async ({ page }) => {
@@ -87,4 +87,26 @@ test.describe('real file formats', () => {
     await expect(page.getByTestId('headline')).toHaveText("We didn't find a clear subscription.");
     await expect(page.getByText(/too few months/)).toBeVisible();
   });
+});
+
+test('example evidence, checklist, undo and real file stay separate', async ({ page }) => {
+  await openApp(page);
+  await page.getByTestId('sample-button').click();
+  await expect(page.getByTestId('headline')).toContainText('₹41,904 a year for 5 recurring charges');
+  await page.getByRole('button', { name: 'Check 8 debits' }).click();
+  await expect(page.getByTestId('drawer')).toContainText('8 debits total ₹20,000');
+  await expect(page.getByTestId('drawer')).toContainText('₹2,500 × 12 = ₹30,000');
+  await page.keyboard.press('Escape');
+  const mark = page.getByTestId('item-row').first().getByRole('radio', { name: 'Cancel' });
+  await mark.click();
+  await expect(page.getByTestId('savings-status')).toContainText('₹30,000');
+  await page.getByRole('button', { name: /Undo cancel mark/ }).click();
+  await expect(page.getByRole('region', { name: 'Cancellation checklist' })).toHaveCount(0);
+  await mark.click();
+  await page.getByTestId('remember').check();
+  await page.getByLabel('Add more statement files').setInputFiles(fixture('hdfc-text.pdf'));
+  await expect(page.getByTestId('headline')).toHaveText('Estimated ₹3,816 a year for 2 recurring charges.');
+  await expect(page.getByTestId('savings-status')).toContainText('₹0');
+  await expect(page.getByTestId('remember')).not.toBeChecked();
+  await expect(page.getByText('made-up sample data')).toHaveCount(0);
 });
