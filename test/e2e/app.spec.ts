@@ -180,3 +180,19 @@ test.describe('pages', () => {
     await expect(page.getByTestId('privacy-badge')).toHaveText('Runs on your device. Nothing is uploaded.');
   });
 });
+
+test('the sample receipt updates the period and separates past debits from the estimate', async ({page}) => {
+  await openApp(page);
+  const receipt = page.getByRole('region', {name:'Sample receipt'});
+  await expect(receipt.getByText('₹20,000', {exact:true})).toBeInViewport();
+  await receipt.getByRole('button',{name:'Monthly'}).click();
+  await expect(receipt.getByTestId('receipt-value')).toHaveText('₹2,500');
+  await receipt.getByRole('button',{name:'Yearly'}).click();
+  await expect(receipt.getByTestId('receipt-value')).toHaveText('₹30,000');
+  await page.getByTestId('sample-button').click();
+  const biggest = page.getByTestId('largest-match');
+  await expect(biggest).toContainText('₹20,000');
+  await expect(biggest).toContainText('₹30,000');
+  await biggest.getByRole('button', { name: 'Check 8 debits' }).click();
+  await expect(page.getByTestId('drawer')).toContainText('8 debits total ₹20,000');
+});

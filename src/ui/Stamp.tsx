@@ -19,8 +19,8 @@ export function Stamp({ date, fresh, className = '' }: Props) {
 export function LogoMark() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M12 2.5c3.2 4.2 6 7.4 6 11a6 6 0 0 1-12 0c0-3.6 2.8-6.8 6-11Z" fill="#ffc72c" />
-      <path d="M9.2 14.2a3 3 0 0 0 2.4 3" fill="none" stroke="#c8102e" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M12 0C8 5 3 9 3 14a9 9 0 0 0 18 0C21 9 16 5 12 0Z" fill="var(--red-text)" />
+      <path d="M7.6 14.3l3 3 6-6" fill="none" stroke="var(--surface)" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }

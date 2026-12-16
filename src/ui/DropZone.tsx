@@ -1,11 +1,11 @@
 import { FileUp } from 'lucide-react';
 import { useRef, useState } from 'react';
 
-type Props = { onFiles: (files: File[]) => void; onSample: () => void; compact?: boolean };
+type Props = { onFiles: (files: File[]) => void };
 
 const ACCEPT = '.csv,.xls,.xlsx,.pdf,.txt,.tsv';
 
-export function DropZone({ onFiles, onSample, compact }: Props) {
+export function DropZone({ onFiles }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
 
@@ -33,10 +33,9 @@ export function DropZone({ onFiles, onSample, compact }: Props) {
         input.current?.click();
       }}
     >
-      <FileUp className="icon-lg" aria-hidden="true" />
       <div>
-        <p className="dropzone-title">{compact ? 'Add more statements' : 'Drop statements here'}</p>
-        <p className="hint">CSV, Excel or PDF. No upload or analytics.</p>
+        <p className="dropzone-title">{over ? 'Drop to check files' : 'Drop statements here'}</p>
+        <p className="hint">CSV, Excel or PDF</p>
       </div>
       <input
         ref={input}
@@ -51,16 +50,9 @@ export function DropZone({ onFiles, onSample, compact }: Props) {
           e.target.value = '';
         }}
       />
-      <div className="dropzone-actions">
-        <button type="button" className="btn btn-secondary" onClick={() => input.current?.click()}>
-          Choose files
-        </button>
-        {!compact && (
-          <button type="button" className="btn btn-primary" onClick={onSample} data-testid="sample-button">
-            Try with sample data
-          </button>
-        )}
-      </div>
+      <button type="button" className="btn btn-primary" onClick={() => input.current?.click()}>
+        <FileUp aria-hidden="true" /> Choose files
+      </button>
     </div>
   );
 }

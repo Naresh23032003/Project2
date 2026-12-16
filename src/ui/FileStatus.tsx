@@ -54,7 +54,7 @@ export function FileStatus({ entries, onRemove, onFix }: Props) {
                 Choose columns
               </button>
             )}
-            <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => onRemove(e.id)} aria-label={`Remove ${e.file.name}`}>
+            <button type="button" className="icon-btn" style={{ width: 44, height: 44 }} onClick={() => onRemove(e.id)} aria-label={`Remove ${e.file.name}`}>
               <X aria-hidden="true" size={16} />
             </button>
           </li>

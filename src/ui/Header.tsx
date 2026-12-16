@@ -12,7 +12,7 @@ type ViewProps = { theme: 'light' | 'dark'; onToggle: () => void };
 
 export function HeaderView({ theme, onToggle }: ViewProps) {
   return (
-    <header className="app-header on-red">
+    <header className="app-header">
       <div className="page">
         <a className="wordmark" href="#/">
           <LogoMark />

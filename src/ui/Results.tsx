@@ -1,4 +1,4 @@
-import { ArrowUpRight, Copy, Download, FilePlus2, Image, Info, RotateCcw, TriangleAlert } from 'lucide-react';
+import { ReceiptText, Copy, Download, FilePlus2, Image, Info, RotateCcw, TriangleAlert } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import type { Analysis } from '../engine/analyze';
 import { summarize, type Decision } from '../engine/summary';
@@ -7,7 +7,7 @@ import { formatRupees } from '../engine/format';
 import { formatDate } from '../engine/labels';
 import type { Recurring } from '../engine/types';
 import { FileStatus } from './FileStatus';
-import { useCountUp, useMediaQuery, useToast } from './hooks';
+import { useMediaQuery, useToast } from './hooks';
 import { ItemCards } from './ItemCards';
 import { ItemDrawer } from './ItemDrawer';
 import { ItemsTable } from './ItemsTable';
@@ -71,7 +71,7 @@ export function Results(p: Props) {
   const counts = useMemo(() => countFilters(subs), [subs]);
   const alerts = useMemo(() => priceAlerts(subs), [subs]);
   const visible = useMemo(() => sortItems(filterItems(subs, filter), sortKey, sortDir), [subs, filter, sortKey, sortDir]);
-  const shownSavings = useCountUp(summary.potentialSavings);
+  const shownSavings = summary.potentialSavings;
   const marked = subs.filter((r) => p.decisions[r.id] === 'cancel' && r.status === 'active')
     .sort((a, b) => a.nextExpected.localeCompare(b.nextExpected));
   const markedCancel = marked.length;
@@ -114,7 +114,7 @@ export function Results(p: Props) {
   const sentence =
     summary.count > 0 ? (
       <>
-        Estimated <span className="figure">{formatRupees(summary.yearlyTotal)}</span> a year for <span className="figure">{summary.count}</span> recurring{' '}
+        Estimated <span className="figure main-sum">{formatRupees(summary.yearlyTotal)}</span> a year for <span className="figure">{summary.count}</span> recurring{' '}
         {summary.count === 1 ? 'charge' : 'charges'}.
       </>
     ) : (
@@ -124,19 +124,20 @@ export function Results(p: Props) {
   return (
     <main className="page results" id="main">
       {p.sample && (
-        <p className="notice" style={{ marginBottom: 20 }}>
+        <div className="sample-ribbon">
           <Info aria-hidden="true" />
-          <span>This is made-up sample data, so you can see how it works. Your own file replaces this example.</span>
-        </p>
+          <span>Made-up sample data</span>
+          <button type="button" onClick={()=>addInput.current?.click()}>Use my file</button>
+        </div>
       )}
 
       <div className="results-head">
         <div>
           <h1 className="sentence" data-testid="headline">{sentence}</h1>
           <p className="sub">
-            From {p.analysis.months + 1} months of statements, {formatDate(p.analysis.start)} to {formatDate(p.analysis.end)}.
-            {summary.maybeCount > 0 && ` ${summary.maybeCount} more ${summary.maybeCount === 1 ? 'might be one' : 'might be subscriptions'} (marked Maybe).`}
-            {summary.stoppedCount > 0 && ` ${summary.stoppedCount} stopped and ${summary.stoppedCount === 1 ? "isn't" : "aren't"} counted.`}
+            {formatDate(p.analysis.start)} to {formatDate(p.analysis.end)} · {p.analysis.months + 1} {p.analysis.months === 0 ? 'month' : 'months'}
+            {(summary.maybeCount > 0 || summary.stoppedCount > 0) &&
+              <span className="exclusions">Left out of the estimate · {[summary.maybeCount > 0 && `${summary.maybeCount} uncertain`, summary.stoppedCount > 0 && `${summary.stoppedCount} stopped`].filter(Boolean).join(', ')}.</span>}
           </p>
           {p.analysis.months < 2 && (
             <p className="notice" style={{ marginTop: 12 }}>
@@ -160,14 +161,17 @@ export function Results(p: Props) {
       </div>
 
       {names.length > 0 && (
-        <div className="proof-strip">
+        <div className="proof-strip" data-testid="largest-match">
           <div>
-            <strong>Largest match</strong>
-            <p>{names[0]!.display} · {formatRupees(names[0]!.yearlyCost)} a year</p>
-            <p className="hint">Only active Sure and Likely matches count. The estimate assumes the same rate continues.</p>
+            <strong>Largest match · {names[0]!.display}</strong>
+            <div className="money-pair">
+              <p><span>Paid in these files</span>{formatRupees(names[0]!.hits.reduce((sum, hit)=>sum + hit.amount, 0))}</p>
+              <p><span>Estimated per year</span>{formatRupees(names[0]!.yearlyCost)}</p>
+            </div>
+            <p className="hint">If the rate stays the same. Only active Sure and Likely matches count.</p>
           </div>
           <button className="btn btn-secondary" type="button" onClick={() => setOpen(names[0]!)}>
-            Check {names[0]!.hits.length} debits <ArrowUpRight aria-hidden="true" />
+            Check {names[0]!.hits.length} debits <ReceiptText aria-hidden="true" />
           </button>
         </div>
       )}
@@ -177,7 +181,7 @@ export function Results(p: Props) {
           <p className="hint">Cancel with each provider, save the confirmation and check your next statement. Dates are estimates based on the statement. Savings include any Maybe items you marked.</p>
           {marked.map(r => (
             <div className="next-row" key={r.id}>
-              <button type="button" className="inspect" onClick={() => setOpen(r)}>Review {r.display} <ArrowUpRight aria-hidden="true" /></button>
+              <button type="button" className="inspect" onClick={() => setOpen(r)}>Review {r.display} <ReceiptText aria-hidden="true" /></button>
               <span>Expected after last debit · {formatDate(r.nextExpected)}</span>
               <button type="button" className="btn btn-quiet" aria-label={'Undo cancel mark for ' + r.display} onClick={() => decide(r.id, null)}>Undo</button>
             </div>

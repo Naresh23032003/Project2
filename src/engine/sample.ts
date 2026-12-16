@@ -1,3 +1,4 @@
+import { gym } from './sampleGym';
 import Papa from 'papaparse';
 import { addMonths } from './dates';
 
@@ -55,7 +56,7 @@ export function sampleStatementCsv(): string {
   monthly(8, 15, () => `ACH D- TORRENT POWER LTD-${ref()}`, () => num(900, 2400));
   monthly(8, 20, () => upi('GOOGLE PLAY', 'GOOGLEPLAY@AXISBANK', 'AUTOPAY'), () => 129);
   monthly(8, 28, () => upi('APPLE MEDIA SERVICES', 'APPLEMEDIA@HDFCBANK', 'UPI MANDATE'), () => 75);
-  monthly(8, 8, () => 'SI-CULT FIT-5123XXXXXXXX9876', () => 2500);
+  monthly(gym.months.length, 8, () => 'SI-CULT FIT-5123XXXXXXXX9876', () => gym.rupees);
   monthly(4, 9, () => `POS 4012XXXXXXXX1234 DROPBOX DUBLIN IE`, () => 899);
   add('2024-03-14', 'POS 4012XXXXXXXX1234 AMAZON PRIME MEMBERSHIP MUMBAI', 1499);
   monthly(8, 18, () => 'CC PAYMENT HDFC BANK CARD 4012XXXXXXXX1234', () => num(6000, 21000));
